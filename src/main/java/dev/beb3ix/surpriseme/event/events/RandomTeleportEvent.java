@@ -4,8 +4,8 @@ import dev.beb3ix.surpriseme.event.SurpriseEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -17,7 +17,7 @@ public final class RandomTeleportEvent implements SurpriseEvent {
     @Override public int weight() { return 8; }
 
     @Override public void execute(MinecraftServer server, ServerPlayer player) {
-        Level world = player.level();
+        ServerLevel world = player.serverLevel();
         var random = player.getRandom();
         BlockPos origin = player.blockPosition();
         for (int attempt = 0; attempt < 12; attempt++) {
