@@ -1,11 +1,10 @@
 package dev.beb3ix.surpriseme.event.events;
 
 import dev.beb3ix.surpriseme.event.SurpriseEvent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 
@@ -26,12 +25,9 @@ public final class RandomItemEvent implements SurpriseEvent {
     @Override public int weight() { return 25; }
 
     @Override
-    public void execute(MinecraftServer server, ServerPlayerEntity player) {
-        Random random = player.getRandom();
-        ItemStack reward = REWARDS.get(random.nextInt(REWARDS.size())).copy();
-        if (!player.getInventory().insertStack(reward)) {
-            player.dropItem(reward, false);
-        }
-        player.sendMessage(net.minecraft.text.Text.literal("§aСюрприз: §fты получил случайный предмет!"), false);
+    public void execute(MinecraftServer server, ServerPlayer player) {
+        ItemStack reward = REWARDS.get(player.getRandom().nextInt(REWARDS.size())).copy();
+        if (!player.getInventory().add(reward)) player.drop(reward, false);
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§aСюрприз: §fты получил случайный предмет!"));
     }
 }
