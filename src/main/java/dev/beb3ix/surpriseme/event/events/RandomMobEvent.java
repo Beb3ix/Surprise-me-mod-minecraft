@@ -29,7 +29,12 @@ public final class RandomMobEvent implements SurpriseEvent {
         ServerLevel world = player.level();
         var random = player.getRandom();
         String mobId = MOB_IDS.get(random.nextInt(MOB_IDS.size()));
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.withDefaultNamespace(mobId));
+        var typeReference = BuiltInRegistries.ENTITY_TYPE.get(Identifier.withDefaultNamespace(mobId));
+        if (typeReference.isEmpty()) {
+            player.sendSystemMessage(Component.literal("§7Не удалось найти тип случайного моба."));
+            return;
+        }
+        EntityType<?> type = typeReference.get().value();
         BlockPos base = player.blockPosition().offset(random.nextIntBetweenInclusive(-3, 3), 0,
                 random.nextIntBetweenInclusive(-3, 3));
         BlockPos spawnPos = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, base);
