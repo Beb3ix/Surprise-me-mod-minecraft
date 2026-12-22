@@ -11,11 +11,11 @@ import java.util.List;
 
 public final class RandomEffectEvent implements SurpriseEvent {
     private static final List<MobEffectInstance> EFFECTS = List.of(
-            new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600, 1),
+            new MobEffectInstance(MobEffects.SPEED, 600, 1),
             new MobEffectInstance(MobEffects.STRENGTH, 600, 0),
-            new MobEffectInstance(MobEffects.JUMP, 600, 1),
+            new MobEffectInstance(MobEffects.JUMP_BOOST, 600, 1),
             new MobEffectInstance(MobEffects.REGENERATION, 300, 0),
-            new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 400, 0),
+            new MobEffectInstance(MobEffects.SLOWNESS, 400, 0),
             new MobEffectInstance(MobEffects.BLINDNESS, 160, 0),
             new MobEffectInstance(MobEffects.GLOWING, 600, 0));
 
