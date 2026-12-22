@@ -23,26 +23,18 @@ public final class EventManager {
     }
 
     public void register(SurpriseEvent event) {
-        if (event.weight() <= 0) {
-            throw new IllegalArgumentException("Event weight must be positive: " + event.id());
-        }
+        if (event.weight() <= 0) throw new IllegalArgumentException("Event weight must be positive: " + event.id());
         events.add(event);
     }
 
     public void onServerTick(MinecraftServer server) {
         if (--ticksUntilEvent > 0) return;
         ticksUntilEvent = INTERVAL_TICKS;
-        triggerRandomEvent(server);
-    }
-
-    private void triggerRandomEvent(MinecraftServer server) {
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         if (players.isEmpty()) return;
-
         ServerPlayer target = players.get(server.overworld().random.nextInt(players.size()));
         SurpriseEvent event = choose(server.overworld().random);
         if (event == null) return;
-
         SurpriseMeModBridge.broadcast(server, "§d[Surprise Me!] §f" + event.displayName()
                 + " §7— игрок: §e" + target.getName().getString());
         try {
@@ -53,9 +45,9 @@ public final class EventManager {
     }
 
     private SurpriseEvent choose(RandomSource random) {
-        int totalWeight = events.stream().mapToInt(SurpriseEvent::weight).sum();
-        if (totalWeight <= 0) return null;
-        int roll = random.nextInt(totalWeight);
+        int total = events.stream().mapToInt(SurpriseEvent::weight).sum();
+        if (total <= 0) return null;
+        int roll = random.nextInt(total);
         for (SurpriseEvent event : events) {
             roll -= event.weight();
             if (roll < 0) return event;
