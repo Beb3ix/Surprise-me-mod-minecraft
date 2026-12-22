@@ -1,6 +1,7 @@
 package dev.beb3ix.surpriseme;
 
 import dev.beb3ix.surpriseme.event.EventManager;
+import dev.beb3ix.surpriseme.network.SurpriseMeNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import org.slf4j.Logger;
@@ -14,6 +15,7 @@ public final class SurpriseMeMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        SurpriseMeNetwork.register();
         ServerTickEvents.END_SERVER_TICK.register(eventManager::onServerTick);
         LOGGER.info("Surprise Me! initialised. Events are scheduled every 60 seconds.");
     }

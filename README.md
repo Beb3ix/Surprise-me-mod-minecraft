@@ -1,29 +1,36 @@
 # Surprise Me!
 
-A Fabric mod for **Minecraft Java Edition 26.2**. Every 60 seconds, the server selects a random event from a weighted event wheel and applies it to a player.
+A Fabric mod for **Minecraft Java Edition 26.2**. Every 60 seconds, the server selects a random event from a weighted event wheel and applies it to a randomly selected online player.
 
-## Current event pool
+## Event pool and probabilities
 
-| Event | Configured weight | Normalised probability |
+| Event | Weight | Chance |
 |---|---:|---:|
-| Random item | 25 | 26.04% |
+| Random item (exactly one item) | 25 | 26.04% |
 | Random mob | 25 | 26.04% |
 | Random effect | 25 | 26.04% |
 | Change time of day | 12 | 12.50% |
-| Random teleport | 8 | 8.33% |
+| Safe random teleport | 8 | 8.33% |
 | Unexpected death | 1 | 1.04% |
 | **Total** | **96** | **100%** |
 
-Weights are normalised during selection because the supplied values add up to 96 rather than 100.
+The percentages are normalised from the configured weights.
 
-## Technical design
+## Personal event wheel
 
-- Fabric, logical-server event scheduling.
-- Runs in singleplayer (integrated server) and is structured for dedicated-server multiplayer.
+- Only the player selected for an event sees the animated wheel.
+- The wheel is rendered as a compact HUD panel in the upper-right corner.
+- It displays all event probabilities and highlights the selected event when the animation stops.
+- The server selects the result first, then starts the client animation. The event executes after the four-second spin.
+- Other players receive chat announcements, not the HUD animation.
+
+## Gameplay behaviour
+
 - One event every 1,200 server ticks (60 seconds at 20 TPS).
-- Event implementations use the `SurpriseEvent` interface and can be registered in `EventManager`.
-- Random teleport performs bounded attempts to find a position with headroom.
-- Uses Mojang's unobfuscated names required by Minecraft 26.2.
+- Random item rewards always contain exactly one item.
+- Random teleport searches for a safe landing spot in the player's current dimension. It requires a solid support block, clear player space, and no fluid in the landing volume.
+- If no safe teleport position is found, the player is not moved.
+- The mod runs on integrated and dedicated servers. The HUD is client-side and requires the mod on the player's client.
 
 ## Build
 
@@ -41,15 +48,6 @@ Mod ID: `surprise_me`
 Author: **Beb3ix**  
 Minecraft: **26.2**  
 Mod loader: **Fabric**
-
-## Roadmap
-
-- [ ] In-game configuration for event interval and event weights.
-- [ ] Configurable event pools and per-event toggles.
-- [ ] Player targeting modes (random player / all players / event initiator).
-- [ ] Optional visual spinning wheel and sound effects.
-- [ ] More event types.
-- [ ] Automated build and compatibility checks.
 
 ## License
 
