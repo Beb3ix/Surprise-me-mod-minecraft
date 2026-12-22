@@ -4,29 +4,30 @@ A Fabric mod for **Minecraft Java Edition 26.2**. Every 60 seconds, the server s
 
 ## Current event pool
 
-| Event | Weight |
-|---|---:|
-| Random item | 25 |
-| Random mob | 25 |
-| Random effect | 25 |
-| Change time of day | 12 |
-| Random teleport | 8 |
-| Unexpected death | 1 |
-| **Total** | **96** |
+| Event | Configured weight | Normalised probability |
+|---|---:|---:|
+| Random item | 25 | 26.04% |
+| Random mob | 25 | 26.04% |
+| Random effect | 25 | 26.04% |
+| Change time of day | 12 | 12.50% |
+| Random teleport | 8 | 8.33% |
+| Unexpected death | 1 | 1.04% |
+| **Total** | **96** | **100%** |
 
-Weights are normalised during selection. This means the actual probability is each weight divided by 96 (for example, random item is 25/96 ≈ 26.04%). The configured weights are preserved and can be changed independently.
+Weights are normalised during selection because the supplied values add up to 96 rather than 100.
 
 ## Technical design
 
-- Fabric, server-side event scheduling.
+- Fabric, logical-server event scheduling.
 - Runs in singleplayer (integrated server) and is structured for dedicated-server multiplayer.
-- One event is rolled every 1,200 server ticks (60 seconds at 20 TPS).
+- One event every 1,200 server ticks (60 seconds at 20 TPS).
 - Event implementations use the `SurpriseEvent` interface and can be registered in `EventManager`.
 - Random teleport performs bounded attempts to find a position with headroom.
+- Uses Mojang's unobfuscated names required by Minecraft 26.2.
 
 ## Build
 
-Requirements: Java 21 and Gradle 9.2 or newer.
+Requirements: **Java 25** and Gradle 9.7.1 (wrapper included).
 
 ```bash
 ./gradlew build
