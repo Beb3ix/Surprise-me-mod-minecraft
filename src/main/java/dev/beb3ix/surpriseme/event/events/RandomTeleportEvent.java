@@ -17,7 +17,7 @@ public final class RandomTeleportEvent implements SurpriseEvent {
     @Override public int weight() { return 8; }
 
     @Override public void execute(MinecraftServer server, ServerPlayer player) {
-        ServerLevel world = player.serverLevel();
+        ServerLevel world = player.level();
         var random = player.getRandom();
         BlockPos origin = player.blockPosition();
         for (int attempt = 0; attempt < 12; attempt++) {
