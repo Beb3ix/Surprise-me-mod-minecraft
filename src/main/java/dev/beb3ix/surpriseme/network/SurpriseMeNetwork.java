@@ -11,9 +11,9 @@ public final class SurpriseMeNetwork {
         PayloadTypeRegistry.clientboundPlay().register(WheelPayload.TYPE, WheelPayload.STREAM_CODEC);
     }
 
-    public static void showWheel(ServerPlayer player, String eventId) {
+    public static void showWheel(ServerPlayer player, String eventId, int ticksUntilNextSpin) {
         if (ServerPlayNetworking.canSend(player, WheelPayload.TYPE)) {
-            ServerPlayNetworking.send(player, new WheelPayload(eventId));
+            ServerPlayNetworking.send(player, new WheelPayload(eventId, ticksUntilNextSpin));
         }
     }
 }

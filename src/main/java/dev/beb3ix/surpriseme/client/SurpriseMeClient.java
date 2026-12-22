@@ -9,6 +9,6 @@ public final class SurpriseMeClient implements ClientModInitializer {
     public void onInitializeClient() {
         WheelHud.register();
         ClientPlayNetworking.registerGlobalReceiver(WheelPayload.TYPE,
-                (payload, context) -> WheelHud.start(payload.eventId()));
+                (payload, context) -> WheelHud.start(payload.eventId(), payload.ticksUntilNextSpin()));
     }
 }

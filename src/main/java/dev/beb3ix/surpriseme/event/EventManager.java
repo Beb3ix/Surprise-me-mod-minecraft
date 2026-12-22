@@ -46,12 +46,11 @@ public final class EventManager {
         SurpriseEvent event = choose(random);
         if (event == null) return;
 
-        SurpriseMeNetwork.showWheel(target, event.id());
+        // Include the authoritative server countdown in the HUD payload.
+        SurpriseMeNetwork.showWheel(target, event.id(), ticksUntilEvent);
         SurpriseMeModBridge.broadcast(server, "§d[Surprise Me!] §fКолесо запущено §7— игрок: §e"
                 + target.getName().getString());
 
-        // The server has already selected the result. The event itself is
-        // delayed so the targeted player can watch the wheel finish spinning.
         pendingEvents.add(new PendingEvent(target, event, WHEEL_ANIMATION_TICKS));
     }
 

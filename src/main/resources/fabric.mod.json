@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "surprise_me",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "name": "Surprise Me!",
-  "description": "A weighted surprise event wheel with a persistent animated HUD and fully random item rewards.",
+  "description": "A weighted surprise event wheel with a persistent animated HUD and full-registry random item rewards.",
   "authors": ["@Beb3ix (Developer)"],
   "contact": { "sources": "https://github.com/Beb3ix/Surprise-me-mod-minecraft" },
   "license": "MIT",
