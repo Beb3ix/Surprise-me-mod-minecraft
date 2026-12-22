@@ -12,6 +12,6 @@ public final class UnexpectedDeathEvent implements SurpriseEvent {
 
     @Override public void execute(MinecraftServer server, ServerPlayer player) {
         player.sendSystemMessage(Component.literal("§4Сюрприз: §cудача сегодня не на твоей стороне..."));
-        player.kill();
+        player.kill(player.serverLevel());
     }
 }
