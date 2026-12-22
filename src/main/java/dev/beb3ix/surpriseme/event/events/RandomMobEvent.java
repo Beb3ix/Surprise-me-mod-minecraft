@@ -1,16 +1,18 @@
 package dev.beb3ix.surpriseme.event.events;
 
 import dev.beb3ix.surpriseme.event.SurpriseEvent;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnReason;
+import net.minecraft.world.level.Heightmap;
 
 import java.util.List;
 
 public final class RandomMobEvent implements SurpriseEvent {
-    private static final List<EntityType<?>> MOB_POOL = List.of(
+    private static final List<EntityType<? extends Mob>> MOB_POOL = List.of(
             EntityType.COW, EntityType.PIG, EntityType.SHEEP, EntityType.CHICKEN,
             EntityType.WOLF, EntityType.CAT, EntityType.ZOMBIE, EntityType.SKELETON,
             EntityType.SPIDER, EntityType.CREEPER, EntityType.ENDERMAN
@@ -21,15 +23,23 @@ public final class RandomMobEvent implements SurpriseEvent {
     @Override public int weight() { return 25; }
 
     @Override
-    public void execute(MinecraftServer server, ServerPlayerEntity player) {
-        var world = player.getServerWorld();
-        EntityType<?> type = MOB_POOL.get(player.getRandom().nextInt(MOB_POOL.size()));
-        BlockPos pos = player.getBlockPos().add(
-                player.getRandom().nextBetween(-3, 3), 0,
-                player.getRandom().nextBetween(-3, 3)
+    public void execute(MinecraftServer server, ServerPlayer player) {
+        var world = player.level();
+        EntityType<? extends Mob> type = MOB_POOL.get(player.getRandom().nextInt(MOB_POOL.size()));
+        BlockPos base = player.blockPosition().offset(
+                player.getRandom().nextIntBetweenInclusive(-3, 3), 0,
+                player.getRandom().nextIntBetweenInclusive(-3, 3)
         );
-        pos = world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, pos);
-        type.spawn(world, pos, SpawnReason.EVENT);
-        player.sendMessage(net.minecraft.text.Text.literal("§eСюрприз: §fрядом появился случайный моб!"), false);
+        BlockPos spawnPos = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, base);
+        Mob mob = type.create(world, SpawnReason.EVENT);
+        if (mob != null) {
+            mob.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
+                    player.getRandom().nextFloat() * 360.0F, 0.0F);
+            if (world.addFreshEntity(mob)) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§eСюрприз: §fрядом появился случайный моб!"));
+                return;
+            }
+        }
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Не удалось создать моб в этом месте."));
     }
 }
