@@ -2,36 +2,41 @@ package dev.beb3ix.surpriseme.event.events;
 
 import dev.beb3ix.surpriseme.event.SurpriseEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.SpawnReason;
-import net.minecraft.world.level.Heightmap;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.List;
 
 public final class RandomMobEvent implements SurpriseEvent {
-    private static final List<EntityType<? extends Mob>> MOB_POOL = List.of(
-            EntityType.COW, EntityType.PIG, EntityType.SHEEP, EntityType.CHICKEN,
-            EntityType.WOLF, EntityType.CAT, EntityType.ZOMBIE, EntityType.SKELETON,
-            EntityType.SPIDER, EntityType.CREEPER, EntityType.ENDERMAN);
+    private static final List<String> MOB_IDS = List.of(
+            "cow", "pig", "sheep", "chicken", "wolf", "cat",
+            "zombie", "skeleton", "spider", "creeper", "enderman");
 
     @Override public String id() { return "random_mob"; }
     @Override public String displayName() { return "Рандомный моб"; }
     @Override public int weight() { return 25; }
 
     @Override public void execute(MinecraftServer server, ServerPlayer player) {
-        var world = player.level();
-        EntityType<? extends Mob> type = MOB_POOL.get(player.getRandom().nextInt(MOB_POOL.size()));
-        BlockPos base = player.blockPosition().offset(player.getRandom().nextIntBetweenInclusive(-3, 3), 0,
-                player.getRandom().nextIntBetweenInclusive(-3, 3));
+        ServerLevel world = player.serverLevel();
+        var random = player.getRandom();
+        String mobId = MOB_IDS.get(random.nextInt(MOB_IDS.size()));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.withDefaultNamespace(mobId));
+        BlockPos base = player.blockPosition().offset(random.nextIntBetweenInclusive(-3, 3), 0,
+                random.nextIntBetweenInclusive(-3, 3));
         BlockPos spawnPos = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, base);
-        Mob mob = type.create(world, SpawnReason.EVENT);
-        if (mob != null) {
-            mob.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
-                    player.getRandom().nextFloat() * 360.0F, 0.0F);
+        Entity entity = type.create(world, EntitySpawnReason.EVENT);
+        if (entity instanceof Mob mob) {
+            mob.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+            mob.setYRot(random.nextFloat() * 360.0F);
             if (world.addFreshEntity(mob)) {
                 player.sendSystemMessage(Component.literal("§eСюрприз: §fрядом появился случайный моб!"));
                 return;
