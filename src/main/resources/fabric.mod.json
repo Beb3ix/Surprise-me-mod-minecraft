@@ -5,16 +5,10 @@
   "name": "Surprise Me!",
   "description": "A surprise event wheel that triggers a random world event every minute.",
   "authors": ["Beb3ix"],
-  "contact": {
-    "sources": "https://github.com/Beb3ix/Surprise-me-mod-minecraft"
-  },
+  "contact": { "sources": "https://github.com/Beb3ix/Surprise-me-mod-minecraft" },
   "license": "MIT",
   "environment": "*",
-  "entrypoints": {
-    "main": [
-      "dev.beb3ix.surpriseme.SurpriseMeMod"
-    ]
-  },
+  "entrypoints": { "main": ["dev.beb3ix.surpriseme.SurpriseMeMod"] },
   "depends": {
     "fabricloader": ">=0.19.0",
     "minecraft": "~26.2",
