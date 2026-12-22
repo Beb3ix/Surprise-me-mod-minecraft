@@ -4,7 +4,7 @@ import dev.beb3ix.surpriseme.event.SurpriseEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,10 +26,10 @@ public final class RandomMobEvent implements SurpriseEvent {
     @Override public int weight() { return 25; }
 
     @Override public void execute(MinecraftServer server, ServerPlayer player) {
-        ServerLevel world = player.serverLevel();
+        ServerLevel world = player.level();
         var random = player.getRandom();
         String mobId = MOB_IDS.get(random.nextInt(MOB_IDS.size()));
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.withDefaultNamespace(mobId));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.withDefaultNamespace(mobId));
         BlockPos base = player.blockPosition().offset(random.nextIntBetweenInclusive(-3, 3), 0,
                 random.nextIntBetweenInclusive(-3, 3));
         BlockPos spawnPos = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, base);
