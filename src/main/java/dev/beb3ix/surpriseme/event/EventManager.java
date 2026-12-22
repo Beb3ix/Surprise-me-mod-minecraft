@@ -32,8 +32,9 @@ public final class EventManager {
         ticksUntilEvent = INTERVAL_TICKS;
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         if (players.isEmpty()) return;
-        ServerPlayer target = players.get(server.overworld().random.nextInt(players.size()));
-        SurpriseEvent event = choose(server.overworld().random);
+        RandomSource random = server.overworld().getRandom();
+        ServerPlayer target = players.get(random.nextInt(players.size()));
+        SurpriseEvent event = choose(random);
         if (event == null) return;
         SurpriseMeModBridge.broadcast(server, "§d[Surprise Me!] §f" + event.displayName()
                 + " §7— игрок: §e" + target.getName().getString());
