@@ -15,13 +15,13 @@ public final class RandomItemEvent implements SurpriseEvent {
     // while mod entrypoints and static fields are being initialized.
     private static final List<Supplier<ItemStack>> REWARDS = List.of(
             () -> new ItemStack(Items.DIAMOND),
-            () -> new ItemStack(Items.EMERALD, 3),
+            () -> new ItemStack(Items.EMERALD),
             () -> new ItemStack(Items.GOLDEN_APPLE),
-            () -> new ItemStack(Items.IRON_INGOT, 8),
-            () -> new ItemStack(Items.COOKED_BEEF, 16),
-            () -> new ItemStack(Items.ENDER_PEARL, 2),
-            () -> new ItemStack(Items.EXPERIENCE_BOTTLE, 8),
-            () -> new ItemStack(Items.TNT, 2));
+            () -> new ItemStack(Items.IRON_INGOT),
+            () -> new ItemStack(Items.COOKED_BEEF),
+            () -> new ItemStack(Items.ENDER_PEARL),
+            () -> new ItemStack(Items.EXPERIENCE_BOTTLE),
+            () -> new ItemStack(Items.TNT));
 
     @Override public String id() { return "random_item"; }
     @Override public String displayName() { return "Рандомный предмет"; }
