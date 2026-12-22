@@ -20,20 +20,32 @@ public final class RandomTeleportEvent implements SurpriseEvent {
         ServerLevel world = player.level();
         var random = player.getRandom();
         BlockPos origin = player.blockPosition();
-        for (int attempt = 0; attempt < 12; attempt++) {
+
+        // Search around the player's current dimension. In the Nether, the
+        // heightmap can point at lava or exposed terrain, so validate the
+        // support block and both blocks of player clearance before teleporting.
+        for (int attempt = 0; attempt < 48; attempt++) {
             int x = origin.getX() + random.nextIntBetweenInclusive(-96, 96);
             int z = origin.getZ() + random.nextIntBetweenInclusive(-96, 96);
-            BlockPos surface = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
-            BlockPos floorPos = surface.below();
+            BlockPos feetPos = world.getHeightmapPos(
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+            BlockPos floorPos = feetPos.below();
+            BlockPos headPos = feetPos.above();
+
             BlockState floor = world.getBlockState(floorPos);
             if (floor.getCollisionShape(world, floorPos).isEmpty()) continue;
-            if (!world.getBlockState(surface).getCollisionShape(world, surface).isEmpty()) continue;
-            if (!world.getBlockState(surface.above()).getCollisionShape(world, surface.above()).isEmpty()) continue;
-            player.teleportTo(world, surface.getX() + 0.5, surface.getY(), surface.getZ() + 0.5,
+            if (!world.getFluidState(floorPos).isEmpty()) continue;
+            if (!world.getFluidState(feetPos).isEmpty()
+                    || !world.getFluidState(headPos).isEmpty()) continue;
+            if (!world.getBlockState(feetPos).getCollisionShape(world, feetPos).isEmpty()) continue;
+            if (!world.getBlockState(headPos).getCollisionShape(world, headPos).isEmpty()) continue;
+
+            player.teleportTo(world, feetPos.getX() + 0.5, feetPos.getY(), feetPos.getZ() + 0.5,
                     Set.of(), player.getYRot(), player.getXRot(), true);
-            player.sendSystemMessage(Component.literal("§dСюрприз: §fтебя телепортировало в случайное место!"));
+            player.sendSystemMessage(Component.literal("§dСюрприз: §fты телепортирован в безопасное место!"));
             return;
         }
+
         player.sendSystemMessage(Component.literal("§7Сюрприз не сработал: безопасное место не найдено."));
     }
 }
